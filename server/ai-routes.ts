@@ -260,7 +260,9 @@ Write 2-3 short paragraphs. Cover revenue and room night performance vs comp set
 
       const daysLeft = new Date(year, monthNum, 0).getDate() - dayOfMonth;
       const timingContext =
-        dayOfMonth <= 3
+        daysLeft === 0
+          ? `Today is the last day of ${monthName}. Say plainly that today is the last day of the month, and treat this as a final look before the month closes. Do not say the month is "wrapped up" or "in the books," and do not mention hours remaining.`
+          : dayOfMonth <= 3
           ? `${monthName} is just getting started — only ${dayOfMonth} day${dayOfMonth === 1 ? "" : "s"} in, so this is a very early look at the pace.`
           : dayOfMonth <= 8
           ? `We're in the early days of ${monthName}, so there's a lot of month still ahead to shape the outcome.`
@@ -272,7 +274,7 @@ Write 2-3 short paragraphs. Cover revenue and room night performance vs comp set
           ? `${monthName} is more than halfway done — the picture is getting clearer and there's still time to close gaps.`
           : dayOfMonth <= 26
           ? `We're in the back half of ${monthName} now with about ${daysLeft} days remaining — the month is nearly written.`
-          : `${monthName} is almost in the books with only ${daysLeft} days left — attention is shifting to next month.`;
+          : `${monthName} is almost in the books with only ${daysLeft} day${daysLeft === 1 ? "" : "s"} left — attention is shifting to next month.`;
 
       let excelText = "";
       try {
