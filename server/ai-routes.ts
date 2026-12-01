@@ -11,6 +11,9 @@ function getClient() {
 const MODEL = process.env.CLAUDE_MODEL || "claude-sonnet-5-5";
 const MAX_TOKENS = 8000;
 
+// The app runs on Eastern Time, no matter where the server is located.
+const APP_TIMEZONE = "America/New_York";
+
 // Newer models can return a "thinking" block before the text, so find the text block.
 function extractText(response: Anthropic.Message): string {
   const text = response.content
@@ -239,12 +242,23 @@ Write 2-3 short paragraphs. Cover revenue and room night performance vs comp set
       const fileData = getFileFromBody(req.body, "file");
       if (!fileData) return res.status(400).json({ error: "No file provided" });
 
-      const today = new Date();
-      const dayOfMonth = today.getDate();
+      // Read today's date in Eastern Time (the server itself runs on UTC)
+      const dateParts = new Intl.DateTimeFormat("en-US", {
+        timeZone: APP_TIMEZONE,
+        year: "numeric",
+        month: "numeric",
+        day: "numeric",
+      }).formatToParts(new Date());
+      const getPart = (type: string) => parseInt(dateParts.find((p) => p.type === type)!.value, 10);
+      const year = getPart("year");
+      const monthNum = getPart("month");
+      const dayOfMonth = getPart("day");
+
+      const today = new Date(year, monthNum - 1, dayOfMonth);
       const monthName = today.toLocaleString("en-US", { month: "long" });
       const dateStr = today.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
-      const daysLeft = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate() - dayOfMonth;
+      const daysLeft = new Date(year, monthNum, 0).getDate() - dayOfMonth;
       const timingContext =
         dayOfMonth <= 3
           ? `${monthName} is just getting started — only ${dayOfMonth} day${dayOfMonth === 1 ? "" : "s"} in, so this is a very early look at the pace.`
@@ -402,7 +416,12 @@ Write 2-4 short paragraphs covering: key topics discussed, any decisions made, a
       }
 
       const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxU-JkJxNfqcxFTyVdYZE_xEDhmu5Q-Z2dgLZS7eGpoA5KhZuh1SA494bnXrDir2hfvfg/exec";
-      const date = new Date().toLocaleDateString("en-US", { month: "numeric", day: "numeric", year: "numeric" });
+      const date = new Date().toLocaleDateString("en-US", {
+        timeZone: APP_TIMEZONE,
+        month: "numeric",
+        day: "numeric",
+        year: "numeric",
+      });
 
       // Google Apps Script blocks external POSTs — use GET with query params instead.
       // Strip Unicode box-drawing separators (━) before encoding — they expand 7x in URLs.
