@@ -47,7 +47,7 @@ async function analyzeImage(imageBuffer: Buffer, mimeType: string, prompt: strin
   ) as "image/jpeg" | "image/png" | "image/gif" | "image/webp";
 
   const response = await getClient().messages.create({
-    model: "claude-sonnet-4-5",
+    model: "claude-sonnet-5-5",
     max_tokens: 1024,
     messages: [
       {
@@ -72,7 +72,7 @@ async function analyzeImage(imageBuffer: Buffer, mimeType: string, prompt: strin
 // ── Text helper ───────────────────────────────────────────────────────────────
 async function analyzeText(prompt: string): Promise<string> {
   const response = await getClient().messages.create({
-    model: "claude-sonnet-4-5",
+    model: "claude-sonnet-5-5",
     max_tokens: 1024,
     messages: [{ role: "user", content: prompt }],
   });
