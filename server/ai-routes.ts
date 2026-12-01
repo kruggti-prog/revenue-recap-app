@@ -7,6 +7,23 @@ function getClient() {
   return new Anthropic();
 }
 
+// One place to change the model. Optionally override with a CLAUDE_MODEL variable in Railway.
+const MODEL = process.env.CLAUDE_MODEL || "claude-sonnet-5-5";
+const MAX_TOKENS = 8000;
+
+// Newer models can return a "thinking" block before the text, so find the text block.
+function extractText(response: Anthropic.Message): string {
+  const text = response.content
+    .filter((b): b is Anthropic.TextBlock => b.type === "text")
+    .map((b) => b.text)
+    .join("\n")
+    .trim();
+  if (!text) {
+    throw new Error("Claude returned no text (stop reason: " + response.stop_reason + "). Please try again.");
+  }
+  return text;
+}
+
 // ── Shared style instruction ───────────────────────────────────────────────────
 const STYLE_INSTRUCTION = `
 CRITICAL FORMATTING RULES — follow these exactly, no exceptions:
@@ -47,8 +64,8 @@ async function analyzeImage(imageBuffer: Buffer, mimeType: string, prompt: strin
   ) as "image/jpeg" | "image/png" | "image/gif" | "image/webp";
 
   const response = await getClient().messages.create({
-    model: "claude-sonnet-5-5",
-    max_tokens: 8000,
+    model: MODEL,
+    max_tokens: MAX_TOKENS,
     messages: [
       {
         role: "user",
@@ -66,17 +83,17 @@ async function analyzeImage(imageBuffer: Buffer, mimeType: string, prompt: strin
       },
     ],
   });
-  return (response.content[0] as { type: string; text: string }).text;
+  return extractText(response);
 }
 
 // ── Text helper ───────────────────────────────────────────────────────────────
 async function analyzeText(prompt: string): Promise<string> {
   const response = await getClient().messages.create({
-    model: "claude-sonnet-5-5",
-    max_tokens: 8000,
+    model: MODEL,
+    max_tokens: MAX_TOKENS,
     messages: [{ role: "user", content: prompt }],
   });
-  return (response.content[0] as { type: string; text: string }).text;
+  return extractText(response);
 }
 
 export function registerAIRoutes(app: Express) {
@@ -344,17 +361,25 @@ Write 2-4 short paragraphs covering: key topics discussed, any decisions made, a
         return res.status(400).json({ error: "Missing to, subject, or htmlBody" });
       }
 
+      const gmailUser = process.env.GMAIL_USER;
+      const gmailPass = process.env.GMAIL_APP_PASSWORD;
+      if (!gmailUser || !gmailPass) {
+        return res.status(500).json({
+          error: "Email is not set up. Add GMAIL_USER and GMAIL_APP_PASSWORD in the Railway variables.",
+        });
+      }
+
       const nodemailer = await import("nodemailer");
       const transporter = nodemailer.default.createTransport({
         service: "gmail",
         auth: {
-          user: "kruggti@gmail.com",
-          pass: "aldwccmemrsauaxv",
+          user: gmailUser,
+          pass: gmailPass,
         },
       });
 
       await transporter.sendMail({
-        from: `"Revenue Recap" <kruggti@gmail.com>`,
+        from: `"Revenue Recap" <${gmailUser}>`,
         to,
         subject,
         text: textBody || "",
