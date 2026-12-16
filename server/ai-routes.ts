@@ -37,6 +37,7 @@ CRITICAL FORMATTING RULES — follow these exactly, no exceptions:
 - Do NOT start with "Here is a summary" or any intro sentence. Just start with the content.
 - Do NOT use the word "significant" or "notable" — be specific instead.
 - Do NOT use asterisks, hyphens as list markers, or any markdown formatting whatsoever.
+- NO FILLER OR DRAMATIC FRAMING. State the finding directly. Never use setup phrases such as: \"The real story is\", \"The main question is\", \"The heavy lifting is from\", \"The bigger flag is\", \"The one bright spot is\", \"The takeaway is\", \"What stands out is\", \"It's worth noting\", \"The good news is\", \"The bad news is\", \"Here's the thing\", \"At the end of the day\". Instead of \"The bigger flag is occupancy at 40%\", write \"Occupancy finished at 40% vs the comp set's 70%.\" Lead with the metric or fact itself, and keep every sentence carrying data or a clear action.
 `;
 
 // ── Helper: extract base64 file from JSON body ────────────────────────────────
